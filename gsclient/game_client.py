@@ -45,7 +45,7 @@ class GameClient:
         self.secret = secret
         self.moves_range = moves_range
         self.poll_interval = poll_interval
-        self.read_tail = read_tail
+        self.read_tail = max(1, int(read_tail)) if read_tail else 0
         
         # 컴포넌트 초기화
         self.sheet_client = SheetClient(sheet_id, credentials_path)
@@ -163,6 +163,10 @@ class GameClient:
         
         # 헤더 제외
         rows = values[1:]
+
+        # tail 제한 적용 (초기화 이후에는 최신 구간만 읽어 성능 최적화)
+        if self.read_tail:
+            rows = rows[-self.read_tail :]
         current_seq = self.chain_state.get_last_seq()
         
         # 내가 가진 last_seq 이후만 필터
